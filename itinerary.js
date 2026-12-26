@@ -958,6 +958,137 @@ const PixelCrew = (function () {
 })();
 
 /* --------------------------------------------------------------------------
+   BUDGET
+   Best-guess cost per person, US dollars, for a group of four sharing two
+   rooms. Economy flights paid in cash; food is a mix of street stalls and a
+   few nicer dinners. Only lodging changes between tiers. Prices are late-2026
+   estimates at ~฿34, ~₫25,500 and ~¥150 to the dollar.
+   -------------------------------------------------------------------------- */
+
+const BUDGET = {
+  tiers: [
+    { id: 'budget', label: 'Budget', blurb: 'Hostels and guesthouses, a shared bay cruise, business hotels in Japan.' },
+    { id: 'mid', label: 'Mid-range', blurb: 'Boutique hotels, a private boat for the four of you, good Japan hotels.' },
+    { id: 'up', label: 'Upscale', blurb: '4–5 star hotels, a luxury boat, a Kyoto ryokan with kaiseki dinner.' },
+  ],
+  defaultTier: 'mid',
+  spread: 0.15, // ± range shown around each total
+  lines: [
+    {
+      key: 'Long-haul flights', color: 'transit',
+      cost: 1650,
+      note: 'JFK → Doha → Bangkok and Kansai → JFK, economy, booked as one open-jaw ticket',
+    },
+    {
+      key: 'Regional flights', color: 'transit',
+      cost: 500,
+      note: 'Bangkok → Chiang Mai, Chiang Mai → Hanoi, overnight Hanoi → Tokyo',
+    },
+    {
+      key: 'Lodging + boat', color: 'jp',
+      cost: { budget: 560, mid: 1370, up: 3700 },
+      note: {
+        budget: '19 nights at ~$15 a head in SE Asia and ~$45 in Japan, plus a ~$130 shared overnight cruise',
+        mid: '19 nights at ~$30–45 a head in SE Asia and ~$85–110 in Japan, plus ~$350 each for the private boat',
+        up: '19 nights at ~$110–140 a head in SE Asia and ~$200–375 in Japan, plus ~$700 each for a luxury boat',
+      },
+    },
+    {
+      key: 'Food + drink', color: 'th',
+      cost: 1000,
+      note: '~$35 a day in Thailand, ~$30 in Vietnam, ~$75 in Japan; boat meals included',
+    },
+    {
+      key: 'Getting around', color: 'vn',
+      cost: 350,
+      note: 'Cao Bang private car and guide split four ways, limousine vans, shinkansen, Grab and metro',
+    },
+    {
+      key: 'Activities', color: 'vn',
+      cost: 400,
+      note: 'Temples, Muay Thai, cooking class, Elephant Nature Park, Saiho-ji moss temple, caves and falls',
+    },
+    {
+      key: 'Everything else', color: 'th',
+      cost: 350,
+      note: 'Travel insurance, Vietnam e-visa, eSIMs, laundry, tips and the odd souvenir',
+    },
+  ],
+};
+
+const TIPS = {
+  cheaper: [
+    ['Take the sleeper train to Chiang Mai', 'About $35 for a first-class berth on the overnight train, which also saves a Bangkok hotel night. Book on the SRT site as soon as sales open.'],
+    ['Share the bay instead of chartering it', 'A good shared overnight boat on Lan Ha runs about $130 each, versus about $350 for a private boat.'],
+    ['Use points for the long haul', 'Long-haul economy is the biggest single cost, about a third of the trip. Qatar, Japan Airlines and Cathay award seats bring it down to taxes, and set fare alerts in Google Flights for the cash fallback.'],
+    ['Eat lunch like a local in Japan', 'Set-menu lunches and department-store food halls cost about half what dinner does. Konbini breakfasts are a joy, not a compromise.'],
+    ['Skip the Japan Rail Pass', 'For Tokyo → Kyoto → Osaka, single tickets are cheaper. Load a Suica on your phone and pay as you go.'],
+    ['Join a small-group tour in Cao Bang', 'A shared tour costs about half as much as a private car. You give up flexibility on stops, not the scenery.'],
+    ['Book Japan hotels with an onsen and free breakfast', 'Chains such as Dormy Inn include a bath and a big breakfast, so one room covers two costs.'],
+  ],
+  better: [
+    ['Fly the long haul in Qsuite', 'Qatar business class turns the first day from a write-off into a lie-flat night. Expect about $4,000–6,000 more each, or a big points redemption.'],
+    ['Book a real ryokan in Kyoto', 'A tatami room, private onsen and multi-course kaiseki dinner. Plan on $300–450 a head per night with dinner included.'],
+    ['Make Lan Ha two nights', 'The second day reaches farther lagoons and quieter beaches. On a smaller luxury boat this adds about $500–700 each.'],
+    ['Book ringside seats at Rajadamnern', 'About $80–100 instead of about $60, for a view from right against the ropes.'],
+    ['One omakase in Tokyo', 'A counter seat at a serious sushi bar runs about $150–300. Book about 60 days out.'],
+    ['Add Nara or Hakone', 'Spend an extra day in Nara or Hakone: Nara is an easy day trip from Kyoto, and Hakone is an onsen night on the way from Tokyo. Add about $150–400 each.'],
+    ['Hire a guide in Kyoto', 'A private guide for a day costs about $250–400 split four ways. Worth it for the gardens and for getting into the Gion evenings.'],
+  ],
+};
+
+(function renderBudget() {
+  'use strict';
+  const box = document.getElementById('budget');
+  if (!box) return;
+  const tabs = box.querySelector('.budget__tabs');
+  const rows = box.querySelector('.budget__rows');
+  const totalEl = box.querySelector('.budget__total');
+  const groupEl = box.querySelector('.budget__group');
+  const blurbEl = box.querySelector('.budget__blurb');
+
+  const usd = (n) => '$' + Math.round(n).toLocaleString('en-US');
+  const round50 = (n) => Math.round(n / 50) * 50;
+  const pick = (v, t) => (v && typeof v === 'object' ? v[t] : v);
+  const totalFor = (t) => BUDGET.lines.reduce((a, l) => a + pick(l.cost, t), 0);
+  const max = Math.max(...BUDGET.tiers.flatMap((t) => BUDGET.lines.map((l) => pick(l.cost, t.id))));
+
+  tabs.innerHTML = BUDGET.tiers.map((t) =>
+    `<button type="button" role="tab" data-tier="${t.id}" aria-selected="false">` +
+    `<span class="budget__tab-name">${t.label}</span><span class="budget__tab-sum">${usd(round50(totalFor(t.id)))}</span></button>`
+  ).join('');
+
+  function show(id) {
+    const tier = BUDGET.tiers.find((t) => t.id === id);
+    const total = totalFor(id);
+    tabs.querySelectorAll('button').forEach((b) => b.setAttribute('aria-selected', b.dataset.tier === id));
+    totalEl.textContent = usd(round50(total));
+    groupEl.textContent =
+      `range ${usd(round50(total * (1 - BUDGET.spread)))}–${usd(round50(total * (1 + BUDGET.spread)))} · about ${usd(round50(total * 4))} for all four`;
+    blurbEl.textContent = tier.blurb;
+    rows.innerHTML = BUDGET.lines.map((l) => {
+      const c = pick(l.cost, id);
+      return `<li class="c-${l.color}${typeof l.cost === 'object' ? ' is-tiered' : ''}">` +
+        `<span class="budget__key">${l.key}</span><span class="budget__amt">${usd(c)}</span>` +
+        `<span class="budget__bar" style="--w:${(c / max * 100).toFixed(1)}%"></span>` +
+        `<span class="budget__note">${pick(l.note, id)}</span></li>`;
+    }).join('');
+  }
+  tabs.addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-tier]');
+    if (b) show(b.dataset.tier);
+  });
+  show(BUDGET.defaultTier);
+
+  const tipsBox = document.getElementById('tips');
+  if (tipsBox) {
+    const list = (items) => items.map(([h, p]) => `<li><b>${h}</b><span>${p}</span></li>`).join('');
+    tipsBox.querySelector('.tips__cheaper').innerHTML = list(TIPS.cheaper);
+    tipsBox.querySelector('.tips__better').innerHTML = list(TIPS.better);
+  }
+})();
+
+/* --------------------------------------------------------------------------
    ENGINE
    -------------------------------------------------------------------------- */
 (function () {

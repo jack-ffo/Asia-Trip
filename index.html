@@ -270,6 +270,19 @@
             <li style="--c:#a45cff"><i></i>Violet <small>backpack</small></li>
           </ul>
         </div>
+        <section class="budget" id="budget" aria-labelledby="budgetTitle">
+          <div class="budget__head">
+            <p class="budget__label" id="budgetTitle">What it costs · per person</p>
+            <div class="budget__tabs" role="tablist" aria-label="Hotel level"></div>
+          </div>
+          <div class="budget__sum">
+            <span class="budget__total" aria-live="polite"></span>
+            <span class="budget__group"></span>
+          </div>
+          <p class="budget__blurb"></p>
+          <ul class="budget__rows"></ul>
+          <p class="budget__fine">Best estimate for four friends sharing two rooms, economy flights paid in cash, street food with a few nicer dinners. Only lodging changes between tiers. Ideas for spending less or more are at the end of the page.</p>
+        </section>
         <ul class="legend" aria-label="Country colors">
           <li class="c-th"><i></i>Thailand</li>
           <li class="c-vn"><i></i>Vietnam</li>
@@ -297,6 +310,17 @@
           <li><span>Kyoto</span><em>2 nights</em></li>
           <li><span>Osaka</span><em>1 night</em></li>
         </ol>
+        <section class="tips" id="tips" aria-labelledby="tipsTitle">
+          <h3 id="tipsTitle">Tuning the budget</h3>
+          <div class="tips__col tips__col--less">
+            <p class="tips__label">Spend less</p>
+            <ul class="tips__cheaper"></ul>
+          </div>
+          <div class="tips__col tips__col--more">
+            <p class="tips__label">Spend more, get more</p>
+            <ul class="tips__better"></ul>
+          </div>
+        </section>
         <p class="colophon">Map drawn from Natural Earth public-domain data. Every pixel of the crew is drawn in code, one rectangle at a time.</p>
       </div>
     </footer>
