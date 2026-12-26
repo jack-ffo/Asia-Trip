@@ -960,15 +960,15 @@ const PixelCrew = (function () {
 /* --------------------------------------------------------------------------
    BUDGET
    Best-guess cost per person, US dollars, for a group of four sharing two
-   rooms. Economy flights paid in cash; food is a mix of street stalls and a
-   few nicer dinners. Only lodging changes between tiers. Prices are late-2026
+   rooms. Economy flights paid in cash and booked 6–9 months out; food is
+   mostly street stalls with a few nicer dinners. Only lodging changes between tiers. Prices are late-2026
    estimates at ~฿34, ~₫25,500 and ~¥150 to the dollar.
    -------------------------------------------------------------------------- */
 
 const BUDGET = {
   tiers: [
     { id: 'budget', label: 'Budget', blurb: 'Hostels and guesthouses, a shared bay cruise, business hotels in Japan.' },
-    { id: 'mid', label: 'Mid-range', blurb: 'Boutique hotels, a private boat for the four of you, good Japan hotels.' },
+    { id: 'mid', label: 'Mid-range', blurb: 'Boutique hotels, a good shared boat on the bay, comfortable Japan hotels.' },
     { id: 'up', label: 'Upscale', blurb: '4–5 star hotels, a luxury boat, a Kyoto ryokan with kaiseki dinner.' },
   ],
   defaultTier: 'mid',
@@ -976,27 +976,27 @@ const BUDGET = {
   lines: [
     {
       key: 'Long-haul flights', color: 'transit',
-      cost: 1650,
-      note: 'JFK → Doha → Bangkok and Kansai → JFK, economy, booked as one open-jaw ticket',
+      cost: 1300,
+      note: 'JFK → Doha → Bangkok and Kansai → JFK, economy, one open-jaw ticket booked 6–9 months out',
     },
     {
       key: 'Regional flights', color: 'transit',
-      cost: 500,
-      note: 'Bangkok → Chiang Mai, Chiang Mai → Hanoi, overnight Hanoi → Tokyo',
+      cost: 400,
+      note: 'Bangkok → Chiang Mai, Chiang Mai → Hanoi, overnight Hanoi → Tokyo, booked early',
     },
     {
       key: 'Lodging + boat', color: 'jp',
-      cost: { budget: 560, mid: 1370, up: 3700 },
+      cost: { budget: 530, mid: 1150, up: 3700 },
       note: {
-        budget: '19 nights at ~$15 a head in SE Asia and ~$45 in Japan, plus a ~$130 shared overnight cruise',
-        mid: '19 nights at ~$30–45 a head in SE Asia and ~$85–110 in Japan, plus ~$350 each for the private boat',
+        budget: '19 nights at ~$15 a head in SE Asia and ~$45 in Japan, plus a ~$100 basic shared cruise',
+        mid: '19 nights at ~$30–45 a head in SE Asia and ~$85–110 in Japan, plus ~$130 each for a good shared boat',
         up: '19 nights at ~$110–140 a head in SE Asia and ~$200–375 in Japan, plus ~$700 each for a luxury boat',
       },
     },
     {
       key: 'Food + drink', color: 'th',
-      cost: 1000,
-      note: '~$35 a day in Thailand, ~$30 in Vietnam, ~$75 in Japan; boat meals included',
+      cost: 700,
+      note: '~$15–20 a day in Thailand and Vietnam, ~$60 in Japan; boat meals included',
     },
     {
       key: 'Getting around', color: 'vn',
@@ -1010,8 +1010,8 @@ const BUDGET = {
     },
     {
       key: 'Everything else', color: 'th',
-      cost: 350,
-      note: 'Travel insurance, Vietnam e-visa, eSIMs, laundry, tips and the odd souvenir',
+      cost: 200,
+      note: 'Travel insurance, Vietnam e-visa, eSIMs and small extras',
     },
   ],
 };
@@ -1019,8 +1019,8 @@ const BUDGET = {
 const TIPS = {
   cheaper: [
     ['Take the sleeper train to Chiang Mai', 'About $35 for a first-class berth on the overnight train, which also saves a Bangkok hotel night. Book on the SRT site as soon as sales open.'],
-    ['Share the bay instead of chartering it', 'A good shared overnight boat on Lan Ha runs about $130 each, versus about $350 for a private boat.'],
-    ['Use points for the long haul', 'Long-haul economy is the biggest single cost, about a third of the trip. Qatar, Japan Airlines and Cathay award seats bring it down to taxes, and set fare alerts in Google Flights for the cash fallback.'],
+    ['Fly Hanoi → Tokyo on a budget carrier', 'VietJet runs the overnight route to Tokyo for roughly $200 with a checked bag, about $100 less than the full-service airlines.'],
+    ['Use points for the long haul', 'Long-haul economy is the biggest single cost, nearly 30% of the trip. Qatar, Japan Airlines and Cathay award seats bring it down to taxes, and set fare alerts in Google Flights for the cash fallback.'],
     ['Eat lunch like a local in Japan', 'Set-menu lunches and department-store food halls cost about half what dinner does. Konbini breakfasts are a joy, not a compromise.'],
     ['Skip the Japan Rail Pass', 'For Tokyo → Kyoto → Osaka, single tickets are cheaper. Load a Suica on your phone and pay as you go.'],
     ['Join a small-group tour in Cao Bang', 'A shared tour costs about half as much as a private car. You give up flexibility on stops, not the scenery.'],
@@ -1029,6 +1029,7 @@ const TIPS = {
   better: [
     ['Fly the long haul in Qsuite', 'Qatar business class turns the first day from a write-off into a lie-flat night. Expect about $4,000–6,000 more each, or a big points redemption.'],
     ['Book a real ryokan in Kyoto', 'A tatami room, private onsen and multi-course kaiseki dinner. Plan on $300–450 a head per night with dinner included.'],
+    ['Charter your own boat on Lan Ha', 'A private boat for just the four of you is about $350 each instead of $130, with your own deck, your own route and no schedule.'],
     ['Make Lan Ha two nights', 'The second day reaches farther lagoons and quieter beaches. On a smaller luxury boat this adds about $500–700 each.'],
     ['Book ringside seats at Rajadamnern', 'About $80–100 instead of about $60, for a view from right against the ropes.'],
     ['One omakase in Tokyo', 'A counter seat at a serious sushi bar runs about $150–300. Book about 60 days out.'],
